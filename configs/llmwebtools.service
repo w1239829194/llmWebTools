@@ -1,0 +1,14 @@
+[Unit]
+Description=LLM Web Tools
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/opt/llmwebtools/llmWebTools
+WorkingDirectory=/opt/llmwebtools
+Restart=on-failure
+RestartSec=5
+User=llmwebtools
+
+[Install]
+WantedBy=multi-user.target

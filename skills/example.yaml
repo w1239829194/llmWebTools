@@ -1,0 +1,24 @@
+name: "fetch-and-summarize"
+description: "获取网页内容并用 LLM 总结"
+inputs:
+  - name: url
+    type: string
+    description: "要获取的网页 URL"
+  - name: provider
+    type: string
+    description: "使用的 LLM Provider ID (留空使用默认)"
+    default: ""
+steps:
+  - id: fetch
+    action: http.request
+    params:
+      method: GET
+      url: "{{.inputs.url}}"
+
+  - id: summarize
+    action: llm.chat
+    params:
+      provider: "{{.inputs.provider}}"
+      messages:
+        - role: user
+          content: "请用中文简要总结以下网页内容（不超过 200 字）：\n\n{{.steps.fetch.result}}"

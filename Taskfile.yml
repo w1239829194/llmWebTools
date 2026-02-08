@@ -1,0 +1,170 @@
+version: '3'
+
+vars:
+  APP_NAME: llmWebTools
+  VERSION:
+    sh: git describe --tags --always --dirty 2>/dev/null || echo "dev"
+  COMMIT:
+    sh: git rev-parse --short HEAD 2>/dev/null || echo "none"
+  DATE:
+    sh: date -u +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || echo "unknown"
+  LDFLAGS: >-
+    -X main.version={{.VERSION}}
+    -X main.commit={{.COMMIT}}
+    -X main.date={{.DATE}}
+
+tasks:
+  default:
+    desc: "显示帮助"
+    cmds:
+      - task --list
+
+  # --- 开发 ---
+  dev:
+    desc: "启动开发模式 (Go 后端 + Vite 前端)"
+    deps: [dev-backend, dev-frontend]
+
+  dev-backend:
+    desc: "启动 Go 后端 (热重载需安装 air)"
+    dir: .
+    cmds:
+      - go run ./cmd/server
+
+  dev-frontend:
+    desc: "启动 Vite 前端开发服务器"
+    dir: web
+    cmds:
+      - npm run dev
+
+  # --- 构建 ---
+  build-web:
+    desc: "构建前端"
+    dir: web
+    cmds:
+      - npm ci
+      - npm run build
+    sources:
+      - web/src/**/*
+      - web/package.json
+      - web/vite.config.ts
+    generates:
+      - web/dist/**/*
+
+  build:
+    desc: "构建当前平台二进制"
+    deps: [build-web]
+    cmds:
+      - cmd: |
+          {{if eq OS "windows"}}
+          if exist cmd\server\web_dist rmdir /s /q cmd\server\web_dist
+          xcopy web\dist cmd\server\web_dist\ /E /I /Q
+          {{else}}
+          rm -rf cmd/server/web_dist
+          cp -r web/dist cmd/server/web_dist
+          {{end}}
+      - go build -tags production -ldflags "{{.LDFLAGS}}" -o {{.APP_NAME}}{{exeExt}} ./cmd/server
+      - cmd: |
+          {{if eq OS "windows"}}
+          rmdir /s /q cmd\server\web_dist
+          {{else}}
+          rm -rf cmd/server/web_dist
+          {{end}}
+
+  build-windows:
+    desc: "构建 Windows 版 (隐藏控制台窗口)"
+    deps: [build-web]
+    env:
+      GOOS: windows
+      GOARCH: amd64
+    cmds:
+      - cmd: |
+          {{if eq OS "windows"}}
+          if exist cmd\server\web_dist rmdir /s /q cmd\server\web_dist
+          xcopy web\dist cmd\server\web_dist\ /E /I /Q
+          {{else}}
+          rm -rf cmd/server/web_dist
+          cp -r web/dist cmd/server/web_dist
+          {{end}}
+      - go build -tags production -ldflags "{{.LDFLAGS}} -H windowsgui" -o {{.APP_NAME}}.exe ./cmd/server
+      - cmd: |
+          {{if eq OS "windows"}}
+          rmdir /s /q cmd\server\web_dist
+          {{else}}
+          rm -rf cmd/server/web_dist
+          {{end}}
+
+  build-windows-debug:
+    desc: "构建 Windows 调试版 (带控制台窗口)"
+    deps: [build-web]
+    env:
+      GOOS: windows
+      GOARCH: amd64
+    cmds:
+      - cmd: |
+          {{if eq OS "windows"}}
+          if exist cmd\server\web_dist rmdir /s /q cmd\server\web_dist
+          xcopy web\dist cmd\server\web_dist\ /E /I /Q
+          {{else}}
+          rm -rf cmd/server/web_dist
+          cp -r web/dist cmd/server/web_dist
+          {{end}}
+      - go build -tags production -ldflags "{{.LDFLAGS}}" -o {{.APP_NAME}}-debug.exe ./cmd/server
+      - cmd: |
+          {{if eq OS "windows"}}
+          rmdir /s /q cmd\server\web_dist
+          {{else}}
+          rm -rf cmd/server/web_dist
+          {{end}}
+
+  build-linux:
+    desc: "构建 Linux 版"
+    deps: [build-web]
+    env:
+      GOOS: linux
+      GOARCH: amd64
+      CGO_ENABLED: "0"
+    cmds:
+      - cmd: |
+          {{if eq OS "windows"}}
+          if exist cmd\server\web_dist rmdir /s /q cmd\server\web_dist
+          xcopy web\dist cmd\server\web_dist\ /E /I /Q
+          {{else}}
+          rm -rf cmd/server/web_dist
+          cp -r web/dist cmd/server/web_dist
+          {{end}}
+      - go build -tags production -ldflags "{{.LDFLAGS}}" -o {{.APP_NAME}}-linux ./cmd/server
+      - cmd: |
+          {{if eq OS "windows"}}
+          rmdir /s /q cmd\server\web_dist
+          {{else}}
+          rm -rf cmd/server/web_dist
+          {{end}}
+
+  build-all:
+    desc: "构建所有平台"
+    deps: [build-windows, build-linux]
+
+  # --- 工具 ---
+  tidy:
+    desc: "整理 Go 依赖"
+    cmds:
+      - go mod tidy
+
+  lint:
+    desc: "代码检查"
+    cmds:
+      - go vet ./...
+
+  clean:
+    desc: "清理构建产物"
+    cmds:
+      - cmd: |
+          {{if eq OS "windows"}}
+          if exist {{.APP_NAME}}.exe del {{.APP_NAME}}.exe
+          if exist {{.APP_NAME}}-debug.exe del {{.APP_NAME}}-debug.exe
+          if exist {{.APP_NAME}}-linux del {{.APP_NAME}}-linux
+          if exist cmd\server\web_dist rmdir /s /q cmd\server\web_dist
+          {{else}}
+          rm -f {{.APP_NAME}} {{.APP_NAME}}.exe {{.APP_NAME}}-debug.exe {{.APP_NAME}}-linux
+          rm -rf cmd/server/web_dist
+          {{end}}

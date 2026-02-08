@@ -1,0 +1,40 @@
+# 用户配置 (含敏感信息)
+configs/config.yaml
+configs/config.yaml.bak
+configs/config.yaml.tmp
+
+# 运行时数据
+data/
+
+# 构建产物
+llmWebTools
+llmWebTools.exe
+llmWebTools-debug.exe
+llmWebTools-linux
+cmd/server/web_dist/
+
+# 前端构建产物
+web/dist/
+web/node_modules/
+*.tsbuildinfo
+
+# Go
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# 计划文件
+*.plan.md

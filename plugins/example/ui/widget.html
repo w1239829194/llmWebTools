@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    body { font-family: -apple-system, sans-serif; margin: 0; padding: 16px; background: #f9fafb; }
+    h3 { font-size: 14px; margin: 0 0 8px; color: #374151; }
+    .stat { font-size: 24px; font-weight: bold; color: #6366f1; }
+    .label { font-size: 12px; color: #9ca3af; margin-top: 4px; }
+    .error { color: #ef4444; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <h3>🧩 示例插件</h3>
+  <div class="stat" id="uptime">--</div>
+  <div class="label">运行时间</div>
+
+  <script src="/api/ext/sdk.js"></script>
+  <script>
+    function update() {
+      fetch('/api/ext/example-plugin/stats')
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          var ms = data.uptime_ms || 0;
+          var seconds = Math.floor(ms / 1000);
+          var mins = Math.floor(seconds / 60);
+          document.getElementById('uptime').textContent = mins + ' 分 ' + (seconds % 60) + ' 秒';
+        })
+        .catch(function() {
+          document.getElementById('uptime').textContent = '--';
+        });
+    }
+    update();
+    setInterval(update, 5000);
+  </script>
+</body>
+</html>

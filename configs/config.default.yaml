@@ -1,0 +1,102 @@
+# LLM Web Tools - 默认配置模板
+# 首次启动时自动复制为 config.yaml
+# 修改 config.yaml 而非此文件 (此文件随代码更新)
+
+# 认证配置 (首次启动时通过 Web 界面设置, 自动写入 config.yaml, 无需手动编辑)
+# auth:
+#   username: ""
+#   password_hash: ""
+#   jwt_secret: ""
+
+server:
+  host: "127.0.0.1"       # 绑定地址: 127.0.0.1=仅本机, 0.0.0.0=允许外部访问
+  port: 8080               # 监听端口
+  auth_token: ""           # API 访问令牌 (供第三方集成使用, 绑定外部地址时留空则自动生成)
+  rate_limit: 60           # 请求频率限制 (每分钟, 仅外部地址生效)
+  tls:
+    cert_file: ""          # TLS 证书文件路径 (留空不启用 HTTPS)
+    key_file: ""           # TLS 私钥文件路径
+
+log:
+  level: "info"            # 日志级别: debug, info, warn, error
+  max_size_mb: 50          # 单个日志文件最大 MB
+  max_backups: 3           # 保留旧日志文件数
+  max_age_days: 30         # 旧日志最大保留天数
+
+data_dir: ""               # 数据目录 (留空使用默认: 基准目录/data)
+
+# LLM Provider 配置
+llm:
+  default_provider: ""
+  providers: []
+  # 示例:
+  # providers:
+  #   - id: "local-llama"
+  #     type: "openai_compatible"
+  #     name: "本地 llama.cpp"
+  #     endpoint: "http://localhost:8081"
+  #     api_key: ""
+  #     default_model: "local-model"
+  #     process_id: "llama_cpp"
+  #
+  #   - id: "openai"
+  #     type: "openai_compatible"
+  #     name: "OpenAI"
+  #     endpoint: "https://api.openai.com"
+  #     api_key: "${OPENAI_API_KEY}"
+  #     default_model: "gpt-4o"
+  #
+  #   - id: "anthropic"
+  #     type: "anthropic"
+  #     name: "Anthropic Claude"
+  #     endpoint: "https://api.anthropic.com"
+  #     api_key: "${ANTHROPIC_API_KEY}"
+  #     default_model: "claude-sonnet-4-20250514"
+
+# 外部进程管理
+processes:
+  llama_cpp:
+    enabled: false
+    executable: ""
+    args: []
+    work_dir: ""
+    env: {}
+    auto_start: false
+    auto_restart: true
+    health_check_url: "http://localhost:8081/health"
+    health_check_interval: 3
+    stop_timeout: 10
+
+  comfyui:
+    enabled: false
+    executable: "python"
+    args: ["main.py", "--listen", "0.0.0.0", "--port", "8188"]
+    work_dir: ""
+    env: {}
+    auto_start: false
+    auto_restart: true
+    health_check_url: "http://localhost:8188/system_stats"
+    health_check_interval: 5
+    stop_timeout: 15
+
+# ComfyUI 配置
+comfyui:
+  endpoint: "http://localhost:8188"
+
+# OpenClaw 配置
+openclaw:
+  endpoint: ""
+  api_key: ""
+
+# MCP 配置
+mcp:
+  servers: []
+
+# Skills 配置
+skills:
+  dir: ""                  # Skills 目录 (留空使用默认: 基准目录/skills)
+  allow_shell_exec: false  # 是否允许 Skills 执行 shell 命令 (高风险, 默认禁用)
+
+# 设置
+settings:
+  fs_browse_whitelist: []  # 文件浏览白名单目录
